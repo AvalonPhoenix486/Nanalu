@@ -44,10 +44,17 @@ fun ProfileRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val deleted = stringResource(R.string.message_profile_deleted)
+    val notFound = stringResource(R.string.message_profile_not_found)
     val deleteFailed = stringResource(R.string.message_profile_delete_failed)
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
-            onMessage(if (event == ProfileEvent.DELETED) deleted else deleteFailed)
+            onMessage(
+                when (event) {
+                    ProfileEvent.DELETED -> deleted
+                    ProfileEvent.NOT_FOUND -> notFound
+                    ProfileEvent.DELETE_FAILED -> deleteFailed
+                },
+            )
         }
     }
     ProfileScreen(

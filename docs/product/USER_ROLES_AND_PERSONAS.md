@@ -287,13 +287,14 @@ Campos conceituais:
 - Última modificação.
 - Identificação de quem realizou a modificação.
 
-Possíveis origens:
+Possíveis origens do dado (`source`):
 
 - Registro manual.
-- Registro retroativo.
 - Evento detectado automaticamente.
 - Registro importado.
 - Registro sincronizado.
+
+A modalidade de entrada (`entryMode`) é uma informação separada: em tempo real (`LIVE`) ou retroativa (`RETROACTIVE`). Um registro manual pode ser de qualquer uma das duas.
 
 A origem deverá permanecer identificável mesmo quando um registro for editado.
 

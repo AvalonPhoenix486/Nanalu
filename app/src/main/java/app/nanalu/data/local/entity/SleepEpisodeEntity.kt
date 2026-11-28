@@ -1,10 +1,12 @@
 package app.nanalu.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import app.nanalu.domain.model.SleepClassification
+import app.nanalu.domain.model.SleepEntryMode
 import app.nanalu.domain.model.SleepEpisodeStatus
 import app.nanalu.domain.model.SleepSource
 
@@ -33,6 +35,8 @@ data class SleepEpisodeEntity(
     val status: SleepEpisodeStatus,
     val classification: SleepClassification,
     val source: SleepSource,
+    /** Definida na criação e preservada em edições. Valor padrão existe apenas para a migração 1→2. */
+    @ColumnInfo(defaultValue = "'LIVE'") val entryMode: SleepEntryMode,
     val createdAtEpochMs: Long,
     val updatedAtEpochMs: Long,
 )

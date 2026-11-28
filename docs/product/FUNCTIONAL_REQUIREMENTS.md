@@ -242,24 +242,27 @@ Critérios de aceitação:
 - Atualizar estatísticas.
 - Evitar que registros excluídos continuem sendo contabilizados.
 
-## FR-011: Identificação da origem
+## FR-011: Origem do dado e modalidade de entrada
 **Prioridade:** P0
 
-Cada episódio deverá indicar sua origem.
+Cada episódio possui duas informações independentes, além da confirmação de despertar:
 
-Valores conceituais:
+- **Origem do dado (`source`):** quem produziu o registro. Valores: manual, automático, importado, sincronizado. No MVP somente "manual" é utilizada; os demais ficam reservados para funcionalidades futuras.
+- **Modalidade de entrada (`entryMode`):** como o responsável lançou o episódio.
+  - `LIVE` (em tempo real): iniciado no momento da ação do responsável (FR-006).
+  - `RETROACTIVE` (retroativa): lançado posteriormente (FR-008).
+- **Confirmação de despertar (`wakeConfirmedAtEnd`):** dimensão própria (FR-007 e FR-008), independente das duas anteriores.
 
-- Manual em tempo real.
-- Manual retroativo.
-- Automático.
-- Importado.
-- Sincronizado.
+O momento real em que o registro foi criado permanece em `createdAt` (RB-027).
 
 Critérios de aceitação:
 
-- A origem deverá ser persistida.
-- A interface deverá identificar registros automáticos quando existirem.
-- A origem não deverá ser alterada silenciosamente durante uma edição.
+1. `source` e `entryMode` deverão ser persistidos.
+2. `entryMode` deverá ser definido na criação: iniciar episódio resulta em `LIVE`; registro retroativo resulta em `RETROACTIVE`.
+3. A edição de um episódio (FR-009) não deverá alterar `source`, `entryMode` nem `createdAt`.
+4. `entryMode` não deverá ser inferido por comparação entre `createdAt` e `startedAt`.
+5. A interface deverá identificar registros automáticos quando existirem e poderá exibir a modalidade de entrada.
+6. Origem e modalidade não alteram a duração nem os totais. Seu uso em estimativas depende de decisão documentada (SLEEP_CALCULATION_SPEC).
 
 ## FR-012: Observações
 **Prioridade:** P1

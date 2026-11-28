@@ -8,9 +8,11 @@ import app.nanalu.data.local.NanaluDatabase
 import app.nanalu.data.local.entity.SleepEpisodeEntity
 import app.nanalu.data.repository.RoomChildProfileRepository
 import app.nanalu.domain.model.SleepClassification
+import app.nanalu.domain.model.SleepEntryMode
 import app.nanalu.domain.model.SleepEpisodeStatus
 import app.nanalu.domain.model.SleepSource
 import app.nanalu.domain.repository.CreateProfileResult
+import app.nanalu.domain.repository.DeleteProfileResult
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
@@ -48,7 +50,7 @@ class RoomChildProfileRepositoryTest {
     private fun episode(id: String, childId: String) = SleepEpisodeEntity(
         id = id, childId = childId, startedAtEpochMs = 1_000L, endedAtEpochMs = 2_000L,
         wakeConfirmedAtEnd = null, status = SleepEpisodeStatus.COMPLETED,
-        classification = SleepClassification.UNCLASSIFIED, source = SleepSource.MANUAL,
+        classification = SleepClassification.UNCLASSIFIED, source = SleepSource.MANUAL, entryMode = SleepEntryMode.LIVE,
         createdAtEpochMs = 1L, updatedAtEpochMs = 1L,
     )
 
@@ -103,7 +105,7 @@ class RoomChildProfileRepositoryTest {
         db.sleepEpisodeDao().insert(episode("e1", id))
         db.sleepEpisodeDao().insert(episode("e2", id))
 
-        assertTrue(repo.delete(id))
+        assertEquals(DeleteProfileResult.DELETED, repo.delete(id))
 
         assertNull(repo.observeProfile().first())
         assertEquals(0, db.sleepEpisodeDao().observeByChild(id).first().size)
@@ -111,7 +113,7 @@ class RoomChildProfileRepositoryTest {
 
     @Test fun deleteUnknownIdReturnsFalseAndKeepsData() = runBlocking {
         repo.create("Luna", birth)
-        assertFalse(repo.delete("inexistente"))
+        assertEquals(DeleteProfileResult.NOT_FOUND, repo.delete("inexistente"))
         assertNotNull(repo.observeProfile().first())
     }
 
@@ -119,5 +121,30 @@ class RoomChildProfileRepositoryTest {
         repo.create("Luna", birth)
         repo.delete(repo.observeProfile().first()!!.id)
         assertEquals(CreateProfileResult.CREATED, repo.create("Nova", birth))
+    }
+
+    private suspend fun deleteWith(cleanup: suspend () -> Boolean): DeleteProfileResult {
+        val customRepo = RoomChildProfileRepository(db.childProfileDao(), nowMillis = { now }, newId = { "x" }, cleanup = cleanup)
+        customRepo.create("Luna", birth)
+        db.sleepEpisodeDao().insert(episode("e1", "x"))
+        return customRepo.delete("x")
+    }
+
+    @Test fun deletionStaysCompletedWhenCleanupReportsFailure() = runBlocking {
+        assertEquals(DeleteProfileResult.DELETED, deleteWith { false })
+        assertNull(repo.observeProfile().first())
+        assertEquals(0, db.sleepEpisodeDao().observeByChild("x").first().size)
+    }
+
+    @Test fun deletionStaysCompletedWhenCleanupThrows() = runBlocking {
+        assertEquals(DeleteProfileResult.DELETED, deleteWith { throw IllegalStateException("falha simulada") })
+        assertNull(repo.observeProfile().first())
+    }
+
+    @Test fun cleanupRunsOnlyWhenSomethingWasDeleted() = runBlocking {
+        var calls = 0
+        val customRepo = RoomChildProfileRepository(db.childProfileDao(), cleanup = { calls++; true })
+        assertEquals(DeleteProfileResult.NOT_FOUND, customRepo.delete("inexistente"))
+        assertEquals(0, calls)
     }
 }

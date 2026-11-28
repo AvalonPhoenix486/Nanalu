@@ -123,4 +123,15 @@ class ProfileViewModelTest {
         assertFalse(vm.uiState.value.showDeleteConfirmation)
         assertEquals(0, repo.deleteCalls)
     }
+
+    @Test fun deleteThatRemovedNothingReportsNotFoundNotDeleted() = runTest {
+        val repo = FakeChildProfileRepository(sampleProfile()).apply { forceDeleteNotFound = true }
+        val vm = ProfileViewModel(repo, clock)
+        collect(vm)
+        vm.requestDelete()
+        vm.confirmDelete()
+        assertEquals(ProfileEvent.NOT_FOUND, vm.events.first())
+        assertFalse(vm.uiState.value.isDeleting)
+        assertFalse(vm.uiState.value.showDeleteConfirmation)
+    }
 }

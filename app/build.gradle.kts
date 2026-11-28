@@ -1,3 +1,8 @@
+import java.io.File
+import org.gradle.api.tasks.InputDirectory
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.process.CommandLineArgumentProvider
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -6,6 +11,21 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
+
+/**
+ * O KSP do Room exporta o esquema pela opção `room.schemaLocation` (`room.schemaDirectory` é o nome da DSL do
+ * Room Gradle Plugin, que não é usado aqui). Como provider, o diretório vira entrada rastreada pelo Gradle
+ * e participa corretamente do cache. Saída: app/schemas/<classe do banco>/<versão>.json.
+ */
+class RoomSchemaArgProvider(
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    val schemaDir: File,
+) : CommandLineArgumentProvider {
+    override fun asArguments() = listOf("room.schemaLocation=${schemaDir.path}")
+}
+
+val schemaDir = File(projectDir, "schemas").apply { mkdirs() }
 
 android {
     namespace = "app.nanalu"
@@ -56,7 +76,7 @@ kotlin {
 }
 
 ksp {
-    arg("room.schemaDirectory", "$projectDir/schemas")
+    arg(RoomSchemaArgProvider(schemaDir))
 }
 
 dependencies {

@@ -11,7 +11,7 @@ import app.nanalu.data.local.entity.SleepEpisodeEntity
 
 @Database(
     entities = [ChildProfileEntity::class, SleepEpisodeEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class NanaluDatabase : RoomDatabase() {
@@ -21,8 +21,14 @@ abstract class NanaluDatabase : RoomDatabase() {
     companion object {
         const val NAME = "nanalu.db"
 
-        /** Banco no armazenamento privado do app. Nunca usar destrutive migration: dados não podem sumir. */
-        fun create(context: Context): NanaluDatabase =
-            Room.databaseBuilder(context.applicationContext, NanaluDatabase::class.java, NAME).build()
+        /**
+         * Banco no armazenamento privado do app. Nunca usar destrutive migration: dados não podem sumir.
+         * O nome é parametrizável apenas para testes.
+         */
+        fun create(context: Context, name: String = NAME): NanaluDatabase =
+            Room.databaseBuilder(context.applicationContext, NanaluDatabase::class.java, name)
+                .addMigrations(MIGRATION_1_2)
+                .addCallback(StorageHardeningCallback)
+                .build()
     }
 }

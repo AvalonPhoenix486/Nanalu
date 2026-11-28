@@ -3,6 +3,7 @@ package app.nanalu
 import app.nanalu.domain.model.ChildProfile
 import app.nanalu.domain.repository.ChildProfileRepository
 import app.nanalu.domain.repository.CreateProfileResult
+import app.nanalu.domain.repository.DeleteProfileResult
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
@@ -17,6 +18,7 @@ class FakeChildProfileRepository(initial: ChildProfile? = null) : ChildProfileRe
     var createCalls = 0
     var updateCalls = 0
     var deleteCalls = 0
+    var forceDeleteNotFound = false
 
     override fun observeProfile(): Flow<ChildProfile?> {
         val failure = observeFailure
@@ -39,12 +41,12 @@ class FakeChildProfileRepository(initial: ChildProfile? = null) : ChildProfileRe
         return true
     }
 
-    override suspend fun delete(id: String): Boolean {
+    override suspend fun delete(id: String): DeleteProfileResult {
         deleteCalls++
         writeFailure?.let { throw it }
-        if (current.value?.id != id) return false
+        if (forceDeleteNotFound || current.value?.id != id) return DeleteProfileResult.NOT_FOUND
         current.value = null
-        return true
+        return DeleteProfileResult.DELETED
     }
 }
 

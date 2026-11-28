@@ -9,6 +9,7 @@ import app.nanalu.data.local.entity.ChildProfileEntity
 import app.nanalu.data.local.entity.SleepEpisodeEntity
 import app.nanalu.data.repository.RoomChildProfileRepository
 import app.nanalu.domain.model.SleepClassification
+import app.nanalu.domain.model.SleepEntryMode
 import app.nanalu.domain.model.SleepEpisodeStatus
 import app.nanalu.domain.model.SleepSource
 import java.time.LocalDate
@@ -39,7 +40,7 @@ class NanaluDatabaseTest {
     private fun episode(id: String, childId: String) = SleepEpisodeEntity(
         id = id, childId = childId, startedAtEpochMs = 1_000L, endedAtEpochMs = 2_000L,
         wakeConfirmedAtEnd = null, status = SleepEpisodeStatus.COMPLETED,
-        classification = SleepClassification.UNCLASSIFIED, source = SleepSource.MANUAL,
+        classification = SleepClassification.UNCLASSIFIED, source = SleepSource.MANUAL, entryMode = SleepEntryMode.LIVE,
         createdAtEpochMs = 1L, updatedAtEpochMs = 1L,
     )
 

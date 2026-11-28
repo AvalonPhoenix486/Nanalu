@@ -93,7 +93,7 @@ Representa um episódio de sono registrado.
 | status | Enum | Sim |
 | classification | Enum | Sim |
 | source | Enum | Sim |
-
+| entryMode | Enum | Sim |
 | createdAt | DateTime | Sim |
 | updatedAt | DateTime | Sim |
 
@@ -104,13 +104,21 @@ Representa um episódio de sono registrado.
 - INVALID: registro preservado, mas excluído dos cálculos.
 - DELETED: reservado exclusivamente para uma possível estratégia futura. Não será utilizado no MVP.
 
-### Origem
+### Origem do dado (`source`)
 
 - MANUAL: informado pelo responsável.
 - AUTOMATIC: produzido por processamento automático futuro.
 - IMPORTED: importado de outra fonte futura.
+- SYNCED: recebido por sincronização futura.
 
-No MVP, MANUAL será a origem principal.
+No MVP somente MANUAL é utilizada. Os demais valores existem no enum, mas não devem ser gravados antes de suas funcionalidades.
+
+### Modalidade de entrada (`entryMode`)
+
+- LIVE: episódio iniciado no momento da ação do responsável.
+- RETROACTIVE: episódio lançado posteriormente.
+
+`source`, `entryMode` e `wakeConfirmedAtEnd` são dimensões independentes. `entryMode` é definido na criação e preservado em edições; `createdAt` continua sendo o momento real da criação e não deve ser usado para inferir `entryMode`.
 
 ### Classificação
 
@@ -137,6 +145,7 @@ A classificação representa organização do registro, não determinação fisi
 - INVALID não participará das estatísticas.
 - DELETED não participará das estatísticas.
 - Um episódio não poderá possuir estados conflitantes.
+- source e entryMode são definidos na criação e não são alterados por edições.
 
 ## 7. Cruzamento de meia-noite
 
@@ -311,6 +320,7 @@ O intervalo entre 01:00 e 03:00 não deverá ser tratado automaticamente como vi
 - A exclusão do perfil deverá remover o ChildProfile e todos os SleepEpisode associados.
 - Dados derivados armazenados, configurações vinculadas e arquivos temporários associados deverão ser removidos.
 - A operação deverá manter a integridade do banco, inclusive diante de falhas durante a exclusão.
+- Após a exclusão lógica, uma limpeza complementar (secure_delete e checkpoint do WAL com TRUNCATE) é executada em segundo plano; sua falha não desfaz a exclusão (SECURITY_SPEC §23).
 
 ### Exclusão lógica futura
 - Exclusão lógica não será utilizada como substituto da eliminação efetiva no MVP.
@@ -365,6 +375,8 @@ Monitoramento acústico, compartilhamento, sincronização e processamento autom
 Alterações futuras deverão utilizar estratégia de migração versionada.
 
 Nenhuma alteração estrutural deverá apagar dados existentes sem política explícita.
+
+Histórico: versão 2 adicionou `sleep_episode.entryMode TEXT NOT NULL DEFAULT 'LIVE'` (migração explícita 1→2, sem perda de dados).
 
 Cada versão deverá documentar:
 - Versão anterior.

@@ -78,6 +78,7 @@
     <string name="message_profile_created">Perfil criado</string>
     <string name="message_profile_updated">Perfil atualizado</string>
     <string name="message_profile_deleted">Perfil excluído</string>
+    <string name="message_profile_not_found">Nenhum perfil foi removido: ele já não existe.</string>
     <string name="message_profile_delete_failed">Não foi possível excluir o perfil. Nada foi removido.</string>
 
     <string name="profile_birth_label">Data de nascimento</string>

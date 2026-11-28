@@ -163,6 +163,10 @@ O sistema deverá preservar a data e hora em que o registro foi criado.
 
 Quando um registro for editado, o sistema deverá atualizar sua informação de modificação.
 
+## RB-029: Origem e modalidade de entrada
+
+A origem do dado (`source`) e a modalidade de entrada (`entryMode`: `LIVE` ou `RETROACTIVE`) são informações distintas e independentes de `wakeConfirmedAtEnd`. Ambas são definidas na criação e preservadas em edições. A modalidade não deverá ser inferida comparando `createdAt` com `startedAt`.
+
 ---
 
 # 5. Regras de classificação

@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.Flow
 
 enum class CreateProfileResult { CREATED, ALREADY_EXISTS }
 
+enum class DeleteProfileResult { DELETED, NOT_FOUND }
+
 /** Falhas de armazenamento são propagadas como exceção; resultados esperados são valores. */
 interface ChildProfileRepository {
     /** Emite o perfil cadastrado, ou null quando não há nenhum. */
@@ -17,6 +19,9 @@ interface ChildProfileRepository {
     /** Retorna false se o perfil não existe. Preserva createdAt. */
     suspend fun update(id: String, name: String?, birthDate: LocalDate): Boolean
 
-    /** Remove o perfil e, por cascata, seus episódios. Retorna false se não existia. */
-    suspend fun delete(id: String): Boolean
+    /**
+     * Remove o perfil e, por cascata, seus episódios. NOT_FOUND quando nenhum perfil foi removido.
+     * A limpeza complementar do armazenamento é best-effort e não altera o resultado.
+     */
+    suspend fun delete(id: String): DeleteProfileResult
 }

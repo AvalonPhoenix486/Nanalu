@@ -567,3 +567,11 @@ Após a avaliação comparativa registrada em TECHNOLOGY_EVALUATION.md, ficam ra
 Esta ratificação substitui os estados anteriores de análise das cinco decisões registradas acima. As decisões pendentes permanecem em avaliação.
 
 Referências: TECHNOLOGY_EVALUATION.md e documentação oficial do Android.
+
+## 25. Limpeza pós-exclusão e esquema v2
+
+Data: 28/11/2026
+Status: APROVADO
+
+- DEC-013: após a exclusão do perfil, usar `secure_delete = ON` (na abertura) e `wal_checkpoint(TRUNCATE)` pela conexão do Room, fora da thread principal, sem VACUUM automático e sem apagar arquivos com o banco aberto. Falha da limpeza não desfaz a exclusão. Justificativa e limites em SECURITY_SPEC §23. Revisão se surgir evidência de benefício do VACUUM ou se o SQLite do Android se comportar de modo diferente do esperado nos testes instrumentados.
+- DEC-014: separar origem do dado (`source`) de modalidade de entrada (`entryMode`: LIVE ou RETROACTIVE), definida na criação e imutável. Banco na versão 2, com migração explícita 1→2 (`entryMode TEXT NOT NULL DEFAULT 'LIVE'`). O esquema exportado do Room deve ser versionado em `app/schemas`.

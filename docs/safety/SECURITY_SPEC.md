@@ -111,6 +111,7 @@ Considerar, no mínimo:
 - Testar integridade do banco e migrações.
 - Verificar dependências vulneráveis.
 - Testar exclusão e limpeza de arquivos temporários.
+- Verificar que o conteúdo excluído não permanece no banco nem no WAL e que secure_delete está ativo (JVM e aparelho real).
 
 ## 16. Critérios de aprovação
 - Nenhuma permissão desnecessária.
@@ -185,6 +186,19 @@ Considerar, no mínimo:
 - Não afirmar que sobrescrita física segura é garantida em memória flash.
 - Se futuramente houver criptografia por perfil, avaliar destruição controlada de chaves como mecanismo adicional de eliminação.
 - Não afirmar que excluir do aplicativo elimina cópias externas já exportadas ou armazenadas em backups anteriores.
+
+### Estratégia de limpeza após a exclusão do perfil (MVP)
+
+Avaliação técnica e decisão:
+
+- **secure_delete = ON** (ativado na abertura do banco): o SQLite zera o conteúdo removido ou sobrescrito nas páginas, inclusive páginas liberadas, também em edições. Custo desprezível para o volume de dados do aplicativo.
+- **wal_checkpoint(TRUNCATE)** após cada exclusão efetiva: incorpora o WAL ao arquivo principal e o trunca, descartando cópias antigas de páginas. Se um leitor bloquear, há uma segunda tentativa; persistindo o bloqueio, a limpeza é considerada incompleta e registrada em log sem dados pessoais.
+- **VACUUM não é executado automaticamente.** Com secure_delete as páginas liberadas já são zeradas; o VACUUM reescreve todo o arquivo, exige bloqueio exclusivo e espaço temporário e, em modo WAL, gera tráfego no WAL, sem benefício de privacidade adicional relevante para este volume. Reavaliar apenas com evidência.
+- **Ciclo de vida:** a limpeza usa a conexão do Room com o banco aberto. Nenhum arquivo é apagado, trocado ou fechado durante o uso. O arquivo `-shm` é apenas o índice de memória compartilhada do WAL (sem conteúdo dos registros) e é gerido pelo SQLite. Em aparelhos com journal de reversão (sem WAL), o checkpoint é inócuo e o journal é truncado a cada transação.
+- **Execução:** fora da thread principal (Dispatchers.IO) e protegida contra cancelamento da tela após a exclusão lógica.
+- **Falhas:** a exclusão lógica permanece concluída mesmo se a limpeza falhar; nenhum dado pessoal vai para logs.
+- **Exclusão total (futura):** usar `clearAllTables()` mais a mesma limpeza, com o banco aberto. Apagar o arquivo do banco só seria aceitável com fechamento e recriação coordenados do Room.
+- **Limites:** não há garantia de eliminação física irrecuperável em memória flash (nivelamento de desgaste, cópias do sistema). Backups e cópias externas anteriores não são alcançados.
 
 ## 24. Consequências para o usuário
 

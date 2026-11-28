@@ -25,5 +25,5 @@ Ainda falta o teste de verificação de backup/transferência (`SECURITY_SPEC.md
 
 O wrapper do Gradle ainda não foi gerado. Quando houver acesso a uma máquina com Gradle: `gradle wrapper --gradle-version 8.10.2` e commitar os arquivos gerados.
 
-## Pendência de especificação
-`FUNCTIONAL_REQUIREMENTS.md` (FR-011) lista origens "manual em tempo real" e "manual retroativo"; `DATA_MODEL.md` define apenas `MANUAL`. O esquema v1 usa `MANUAL`; decidir antes da Fase 3 (registro de sono).
+## Esquema do Room
+Versão 2 (migração 1→2 em `Migrations.kt`). O Room exporta os esquemas para `app/schemas`; o CI publica essa pasta como artefato `room-schemas`. Os arquivos de esquema ainda precisam ser baixados do artefato e versionados no repositório, e não foram criados manualmente.

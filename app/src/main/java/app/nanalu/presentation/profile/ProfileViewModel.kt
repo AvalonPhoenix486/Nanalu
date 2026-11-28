@@ -6,6 +6,7 @@ import app.nanalu.domain.age.Age
 import app.nanalu.domain.age.AgeCalculator
 import app.nanalu.domain.model.ChildProfile
 import app.nanalu.domain.repository.ChildProfileRepository
+import app.nanalu.domain.repository.DeleteProfileResult
 import java.time.Clock
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
@@ -33,7 +34,7 @@ data class ProfileUiState(
     val isDeleting: Boolean = false,
 )
 
-enum class ProfileEvent { DELETED, DELETE_FAILED }
+enum class ProfileEvent { DELETED, NOT_FOUND, DELETE_FAILED }
 
 class ProfileViewModel(
     private val repository: ChildProfileRepository,
@@ -89,8 +90,10 @@ class ProfileViewModel(
         deleteState.value = DeleteState(showConfirmation = true, isDeleting = true)
         viewModelScope.launch {
             try {
-                repository.delete(id)
-                _events.send(ProfileEvent.DELETED)
+                val result = repository.delete(id)
+                _events.send(
+                    if (result == DeleteProfileResult.DELETED) ProfileEvent.DELETED else ProfileEvent.NOT_FOUND,
+                )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

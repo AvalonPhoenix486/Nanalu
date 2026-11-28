@@ -28,7 +28,9 @@ Mapear os dados tratados pela Nanalu, suas finalidades, necessidade, armazenamen
 - Identificador do perfil infantil relacionado.
 - Data e horário de início.
 - Data e horário de término, quando concluído.
-- Origem do registro.
+- Origem do dado (manual no MVP).
+- Modalidade de entrada (em tempo real ou retroativa), definida na criação e imutável.
+- Confirmação opcional de despertar no término (`wakeConfirmedAtEnd`).
 - Classificação diurna, noturna ou não classificada.
 - Estado do episódio.
 - Datas de criação e atualização.
@@ -162,6 +164,7 @@ Mapear os dados tratados pela Nanalu, suas finalidades, necessidade, armazenamen
 - Registros manuais são a única origem implementada no MVP.
 - Anotações livres não serão oferecidas no MVP.
 - Exclusão deverá remover efetivamente o registro e seus dados dependentes.
+- Após a exclusão do perfil, é executada limpeza complementar do armazenamento (SECURITY_SPEC §23), sem garantia de eliminação física em memória flash.
 - Marcar um registro como excluído não será considerado eliminação efetiva.
 
 ### Eventos e monitoramento
