@@ -20,8 +20,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Exige aparelho ou emulador (não roda no CI atual). Verifica, com o SQLite real do Android, que
- * secure_delete está ativo e que o texto removido não permanece no banco nem no WAL. Não prova
+ * Exige aparelho ou emulador. Verifica, com o SQLite real do Android, que secure_delete está ativo
+ * na conexão de escrita e que o texto removido não permanece no banco nem no WAL. Não prova
  * eliminação física em memória flash.
  */
 @RunWith(AndroidJUnit4::class)
@@ -43,7 +43,16 @@ class StorageCleanupInstrumentedTest {
     private fun contains(file: File) = file.exists() && String(file.readBytes(), Charsets.ISO_8859_1).contains(SENTINEL)
 
     @Test fun secureDeleteIsOnAndDeletedNameIsGone() = runBlocking {
-        val secure = db.openHelper.writableDatabase.query("PRAGMA secure_delete").use { it.moveToFirst(); it.getInt(0) }
+        // A transação fixa a conexão de escrita usada pelo callback, sem consultar outra conexão do pool WAL.
+        val secure = db.openHelper.writableDatabase.run {
+            beginTransaction()
+            try {
+                query("PRAGMA secure_delete").use { it.moveToFirst(); it.getInt(0) }
+                    .also { setTransactionSuccessful() }
+            } finally {
+                endTransaction()
+            }
+        }
         assertEquals(1, secure)
 
         val cleaner = RoomStorageCleaner(db)

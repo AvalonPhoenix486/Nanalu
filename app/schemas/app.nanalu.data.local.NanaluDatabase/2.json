@@ -1,0 +1,52 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "06e8876e4625aebc018646f51b400c37",
+    "entities": [
+      {
+        "tableName": "child_profile",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT, `birthDateEpochDay` INTEGER NOT NULL, `createdAtEpochMs` INTEGER NOT NULL, `updatedAtEpochMs` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {"fieldPath": "id", "columnName": "id", "affinity": "TEXT", "notNull": true},
+          {"fieldPath": "name", "columnName": "name", "affinity": "TEXT", "notNull": false},
+          {"fieldPath": "birthDateEpochDay", "columnName": "birthDateEpochDay", "affinity": "INTEGER", "notNull": true},
+          {"fieldPath": "createdAtEpochMs", "columnName": "createdAtEpochMs", "affinity": "INTEGER", "notNull": true},
+          {"fieldPath": "updatedAtEpochMs", "columnName": "updatedAtEpochMs", "affinity": "INTEGER", "notNull": true}
+        ],
+        "primaryKey": {"autoGenerate": false, "columnNames": ["id"]},
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "sleep_episode",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `childId` TEXT NOT NULL, `startedAtEpochMs` INTEGER NOT NULL, `endedAtEpochMs` INTEGER, `wakeConfirmedAtEnd` INTEGER, `status` TEXT NOT NULL, `classification` TEXT NOT NULL, `source` TEXT NOT NULL, `entryMode` TEXT NOT NULL DEFAULT 'LIVE', `createdAtEpochMs` INTEGER NOT NULL, `updatedAtEpochMs` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`childId`) REFERENCES `child_profile`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {"fieldPath": "id", "columnName": "id", "affinity": "TEXT", "notNull": true},
+          {"fieldPath": "childId", "columnName": "childId", "affinity": "TEXT", "notNull": true},
+          {"fieldPath": "startedAtEpochMs", "columnName": "startedAtEpochMs", "affinity": "INTEGER", "notNull": true},
+          {"fieldPath": "endedAtEpochMs", "columnName": "endedAtEpochMs", "affinity": "INTEGER", "notNull": false},
+          {"fieldPath": "wakeConfirmedAtEnd", "columnName": "wakeConfirmedAtEnd", "affinity": "INTEGER", "notNull": false},
+          {"fieldPath": "status", "columnName": "status", "affinity": "TEXT", "notNull": true},
+          {"fieldPath": "classification", "columnName": "classification", "affinity": "TEXT", "notNull": true},
+          {"fieldPath": "source", "columnName": "source", "affinity": "TEXT", "notNull": true},
+          {"fieldPath": "entryMode", "columnName": "entryMode", "affinity": "TEXT", "notNull": true, "defaultValue": "'LIVE'"},
+          {"fieldPath": "createdAtEpochMs", "columnName": "createdAtEpochMs", "affinity": "INTEGER", "notNull": true},
+          {"fieldPath": "updatedAtEpochMs", "columnName": "updatedAtEpochMs", "affinity": "INTEGER", "notNull": true}
+        ],
+        "primaryKey": {"autoGenerate": false, "columnNames": ["id"]},
+        "indices": [
+          {"name": "index_sleep_episode_childId_startedAtEpochMs", "unique": false, "columnNames": ["childId", "startedAtEpochMs"], "orders": [], "createSql": "CREATE INDEX IF NOT EXISTS `index_sleep_episode_childId_startedAtEpochMs` ON `${TABLE_NAME}` (`childId`, `startedAtEpochMs`)"}
+        ],
+        "foreignKeys": [
+          {"table": "child_profile", "onDelete": "CASCADE", "onUpdate": "NO ACTION", "columns": ["childId"], "referencedColumns": ["id"]}
+        ]
+      }
+    ],
+    "views": [],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '06e8876e4625aebc018646f51b400c37')"
+    ]
+  }
+}

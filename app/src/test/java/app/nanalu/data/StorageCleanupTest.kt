@@ -50,9 +50,16 @@ class StorageCleanupTest {
     private fun walFile() = File(dbFile().path + "-wal")
 
     @Test fun secureDeleteIsEnabledWhenDatabaseOpens() {
-        val value = db.openHelper.writableDatabase.query("PRAGMA secure_delete").use {
-            it.moveToFirst()
-            it.getInt(0)
+        val value = db.openHelper.writableDatabase.run {
+            beginTransaction()
+            try {
+                query("PRAGMA secure_delete").use {
+                    it.moveToFirst()
+                    it.getInt(0)
+                }.also { setTransactionSuccessful() }
+            } finally {
+                endTransaction()
+            }
         }
         assertEquals(1, value)
     }

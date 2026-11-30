@@ -12,12 +12,19 @@ private const val TAG = "NanaluStorage"
 
 /**
  * secure_delete: o SQLite zera o conteúdo removido ou sobrescrito nas páginas do banco, inclusive páginas
- * liberadas. Vale por conexão; aplicado na abertura da conexão principal (a única que escreve).
+ * liberadas. A configuração vale por conexão. A transação mantém a operação na conexão de escrita do Room,
+ * evitando que o PRAGMA seja executado em uma conexão de leitura do pool WAL.
  * Falha aqui não pode impedir a abertura do banco; é registrada sem dados pessoais.
  */
 internal fun enableSecureDelete(db: SupportSQLiteDatabase) {
     try {
-        db.query("PRAGMA secure_delete = ON").use { it.moveToFirst() }
+        db.beginTransaction()
+        try {
+            db.query("PRAGMA secure_delete = ON").use { it.moveToFirst() }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
     } catch (e: Exception) {
         Log.w(TAG, "secure_delete não pôde ser ativado: ${e.javaClass.simpleName}")
     }
