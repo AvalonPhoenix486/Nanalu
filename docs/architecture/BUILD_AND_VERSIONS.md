@@ -25,5 +25,9 @@ Ainda falta o teste de verificação de backup/transferência (`SECURITY_SPEC.md
 
 O wrapper do Gradle ainda não foi gerado. Quando houver acesso a uma máquina com Gradle: `gradle wrapper --gradle-version 8.10.2` e commitar os arquivos gerados.
 
+## CI instrumentado
+O workflow `.github/workflows/android-instrumented.yml` compila o app e o APK de testes instrumentados, verifica a exportação do esquema do Room e executa `connectedDebugAndroidTest` em um emulador Android API 34. Publica os esquemas como artefato `room-schemas` e os relatórios como `instrumented-test-reports`.
+O workflow é separado de `android.yml` para preservar o pipeline JVM/APK já validado. A execução instrumentada é necessária antes de considerar a limpeza de armazenamento validada no Android real.
+
 ## Esquema do Room
 Versão 2 (migração 1→2 em `Migrations.kt`). O Room exporta os esquemas para `app/schemas`; o CI publica essa pasta como artefato `room-schemas`. Os arquivos de esquema ainda precisam ser baixados do artefato e versionados no repositório, e não foram criados manualmente.
