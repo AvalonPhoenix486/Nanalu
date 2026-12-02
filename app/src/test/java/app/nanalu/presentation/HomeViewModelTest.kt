@@ -1,6 +1,7 @@
 package app.nanalu.presentation
 
 import app.nanalu.FakeChildProfileRepository
+import app.nanalu.FakeSleepEpisodeRepository
 import app.nanalu.domain.age.Age
 import app.nanalu.domain.model.ChildProfile
 import app.nanalu.domain.repository.ChildProfileRepository
@@ -50,12 +51,12 @@ class HomeViewModelTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
 
     @Test fun startsLoadingBeforeAnyData() = runTest {
-        val vm = HomeViewModel(FakeRepository(flowOf(null)), clock)
+        val vm = HomeViewModel(FakeRepository(flowOf(null)), FakeSleepEpisodeRepository(), clock)
         assertTrue(vm.uiState.value.isLoading)
     }
 
     @Test fun noProfileIsEmptyNotError() = runTest {
-        val vm = HomeViewModel(FakeRepository(flowOf(null)), clock)
+        val vm = HomeViewModel(FakeRepository(flowOf(null)), FakeSleepEpisodeRepository(), clock)
         collect(vm)
         val state = vm.uiState.value
         assertFalse(state.isLoading)
@@ -64,7 +65,7 @@ class HomeViewModelTest {
     }
 
     @Test fun profileExposesNameAndCalculatedAge() = runTest {
-        val vm = HomeViewModel(FakeRepository(flowOf(profile("Luna", "2026-08-15"))), clock)
+        val vm = HomeViewModel(FakeRepository(flowOf(profile("Luna", "2026-08-15"))), FakeSleepEpisodeRepository(), clock)
         collect(vm)
         val child = vm.uiState.value.child!!
         assertEquals("Luna", child.name)
@@ -72,19 +73,19 @@ class HomeViewModelTest {
     }
 
     @Test fun nameIsOptional() = runTest {
-        val vm = HomeViewModel(FakeRepository(flowOf(profile(null, "2026-08-15"))), clock)
+        val vm = HomeViewModel(FakeRepository(flowOf(profile(null, "2026-08-15"))), FakeSleepEpisodeRepository(), clock)
         collect(vm)
         assertNull(vm.uiState.value.child!!.name)
     }
 
     @Test fun futureBirthDateYieldsNoAge() = runTest {
-        val vm = HomeViewModel(FakeRepository(flowOf(profile("Luna", "2027-01-01"))), clock)
+        val vm = HomeViewModel(FakeRepository(flowOf(profile("Luna", "2027-01-01"))), FakeSleepEpisodeRepository(), clock)
         collect(vm)
         assertNull(vm.uiState.value.child!!.age)
     }
 
     @Test fun readFailureIsExplicitError() = runTest {
-        val vm = HomeViewModel(FakeRepository(flow { throw IOException("falha") }), clock)
+        val vm = HomeViewModel(FakeRepository(flow { throw IOException("falha") }), FakeSleepEpisodeRepository(), clock)
         collect(vm)
         val state = vm.uiState.value
         assertFalse(state.isLoading)

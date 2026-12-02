@@ -89,4 +89,32 @@
     <string name="delete_body">Serão removidos permanentemente o perfil e todos os episódios de sono registrados para esta criança. A ação não pode ser desfeita. Cópias feitas fora do aplicativo não são afetadas.</string>
     <string name="delete_confirm">Excluir definitivamente</string>
     <string name="delete_deleting">Excluindo…</string>
+
+    <string name="sleep_card_title_idle">Nenhum sono em andamento</string>
+    <string name="sleep_card_hint_idle">Toque quando a criança começar a dormir. O horário é o do seu toque.</string>
+    <string name="action_start_sleep">Iniciar sono</string>
+    <string name="sleep_card_title_active">Sono em andamento</string>
+    <string name="sleep_started_at">Início: %s</string>
+    <string name="sleep_elapsed">Há %s</string>
+    <string name="sleep_manual_note">Registro manual: mostra o que você informou, não uma detecção do aparelho.</string>
+    <string name="action_end_sleep">Finalizar sono</string>
+
+    <string name="end_dialog_title">Finalizar sono</string>
+    <string name="end_dialog_question">Você viu a criança acordar às %s?</string>
+    <string name="end_dialog_hint">Isso não muda o horário de término. Só indica se esse horário é o do despertar que você observou.</string>
+    <string name="wake_yes">Sim, vi acordar</string>
+    <string name="wake_no">Não vi</string>
+    <string name="wake_unknown">Não sei</string>
+
+    <string name="duration_less_than_minute">menos de 1 min</string>
+    <string name="duration_minutes">%d min</string>
+    <string name="duration_hours">%d h</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+
+    <string name="sleep_error_save">Não foi possível salvar. O registro anterior foi mantido. Tente novamente.</string>
+    <string name="sleep_error_child_missing">Cadastre a criança antes de registrar o sono.</string>
+    <string name="sleep_error_invalid_end">O término ficaria antes do início, o que pode indicar que o relógio do aparelho mudou. O sono continua em andamento; tente finalizar de novo.</string>
+    <string name="sleep_error_not_active">Este sono já foi encerrado.</string>
+    <string name="message_sleep_completed">Sono encerrado: %s</string>
+    <string name="message_sleep_completed_no_duration">Sono encerrado</string>
 </resources>
