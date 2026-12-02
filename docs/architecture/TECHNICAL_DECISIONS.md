@@ -575,3 +575,11 @@ Status: APROVADO
 
 - DEC-013: após a exclusão do perfil, usar `secure_delete = ON` (na abertura) e `wal_checkpoint(TRUNCATE)` pela conexão do Room, fora da thread principal, sem VACUUM automático e sem apagar arquivos com o banco aberto. Falha da limpeza não desfaz a exclusão. Justificativa e limites em SECURITY_SPEC §23. Revisão se surgir evidência de benefício do VACUUM ou se o SQLite do Android se comportar de modo diferente do esperado nos testes instrumentados.
 - DEC-014: separar origem do dado (`source`) de modalidade de entrada (`entryMode`: LIVE ou RETROACTIVE), definida na criação e imutável. Banco na versão 2, com migração explícita 1→2 (`entryMode TEXT NOT NULL DEFAULT 'LIVE'`). O esquema exportado do Room deve ser versionado em `app/schemas`.
+
+## 26. Registro de sono em andamento
+
+Data: 28/11/2026
+Status: APROVADO
+
+- DEC-015: o instante de início e o de término são capturados no momento do toque do responsável, antes de qualquer acesso ao banco e, no término, antes da pergunta sobre o despertar. Os momentos de gravação (`createdAt`, `updatedAt`) são obtidos separadamente no repositório. A resposta sobre o despertar (`wakeConfirmedAtEnd`: sim, não, não sei) nunca altera o término.
+- DEC-016: a unicidade do episódio ativo por criança é garantida pela transação `startIfNoActive` (verificação e inserção atômicas); o esquema não possui índice único parcial e adicioná-lo exigiria migração. A conclusão (`completeActive`) valida término posterior ao início dentro da transação e só altera episódios ativos.

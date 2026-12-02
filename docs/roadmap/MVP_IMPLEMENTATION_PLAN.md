@@ -177,3 +177,13 @@ Cada fase deverá registrar:
 ## 15. Resultado esperado
 
 Ao final, o Nanalu deverá oferecer uma experiência Android offline para cadastro de uma criança, registro manual do sono, histórico, estatísticas básicas, estimativa experimental da próxima soneca e conteúdo educativo, respeitando as restrições científicas, técnicas, de segurança e privacidade estabelecidas.
+
+## 16. Progresso da Fase 3 (registro manual do sono)
+
+### Marco 1: sono em andamento (estado: implementado, aguardando validação no CI)
+- **Requisitos atendidos:** FR-006 (iniciar), FR-007 (encerrar, com confirmação opcional de despertar), FR-016 e FR-019 (estado atual e ação rápida na tela Início, parcial), FR-015 parcial (um único episódio ativo por criança), RB-021 a RB-028 e FL-003, FL-004, FL-015.
+- **Fora deste marco:** registro retroativo, edição e exclusão de episódios, detecção de sobreposição entre episódios concluídos, classificação diurna e noturna, histórico.
+- **Esquema:** sem alteração; usa a versão 2 do banco.
+- **Arquivos principais:** `SleepEpisode`, `SleepEpisodeRules`, `SleepEpisodeRepository`, `SleepEpisodeDao`, `RoomSleepEpisodeRepository`, `HomeViewModel`, `HomeScreen`.
+- **Testes:** `RoomSleepEpisodeRepositoryTest` (Room real em JVM), `HomeSleepViewModelTest`, `SleepEpisodeTest`, `SleepEpisodePersistenceInstrumentedTest` (emulador). A execução é registrada pelo CI.
+- **Pendências conhecidas:** a unicidade do episódio ativo é garantida pela transação de criação, sem índice único parcial no esquema; a morte forçada do processo não é simulada por teste automatizado (o teste instrumentado fecha e reabre o banco).

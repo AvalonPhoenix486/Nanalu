@@ -84,9 +84,9 @@ fun NanaluApp(container: AppContainer) {
             ) {
                 composable(TopLevelDestination.HOME.route) {
                     val viewModel: HomeViewModel = viewModel(
-                        factory = viewModelFactory { initializer { HomeViewModel(container.childProfileRepository) } },
+                        factory = viewModelFactory { initializer { HomeViewModel(container.childProfileRepository, container.sleepEpisodeRepository) } },
                     )
-                    HomeRoute(viewModel, onCreateProfile = { openForm(false) })
+                    HomeRoute(viewModel, onCreateProfile = { openForm(false) }, onMessage = showMessage)
                 }
                 composable(TopLevelDestination.HISTORY.route) {
                     PlaceholderScreen(stringResource(R.string.nav_history), stringResource(R.string.history_body))
