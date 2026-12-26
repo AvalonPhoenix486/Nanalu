@@ -2,7 +2,7 @@ name: Android CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, implementacao/fases4-8]
   pull_request:
   workflow_dispatch:
 
