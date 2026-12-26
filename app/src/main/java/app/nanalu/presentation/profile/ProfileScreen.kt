@@ -41,6 +41,9 @@ fun ProfileRoute(
     onCreate: () -> Unit,
     onEdit: () -> Unit,
     onMessage: (String) -> Unit,
+    onOpenSettings: () -> Unit = {},
+    onOpenPrivacy: () -> Unit = {},
+    onOpenAbout: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val deleted = stringResource(R.string.message_profile_deleted)
@@ -64,6 +67,9 @@ fun ProfileRoute(
         onDeleteRequest = viewModel::requestDelete,
         onDeleteConfirm = viewModel::confirmDelete,
         onDeleteDismiss = viewModel::dismissDelete,
+        onOpenSettings = onOpenSettings,
+        onOpenPrivacy = onOpenPrivacy,
+        onOpenAbout = onOpenAbout,
     )
 }
 
@@ -75,6 +81,9 @@ fun ProfileScreen(
     onDeleteRequest: () -> Unit,
     onDeleteConfirm: () -> Unit,
     onDeleteDismiss: () -> Unit,
+    onOpenSettings: () -> Unit = {},
+    onOpenPrivacy: () -> Unit = {},
+    onOpenAbout: () -> Unit = {},
 ) {
     val period by rememberDayPeriod()
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -98,7 +107,11 @@ fun ProfileScreen(
                 else -> ProfileDetailsCard(state, onEdit, onDeleteRequest)
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(16.dp))
+            TextButton(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_title)) }
+            TextButton(onClick = onOpenPrivacy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.privacy_title)) }
+            TextButton(onClick = onOpenAbout, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.about_title)) }
+            Spacer(Modifier.height(8.dp))
             Text(
                 stringResource(R.string.profile_privacy_note),
                 style = MaterialTheme.typography.bodySmall,

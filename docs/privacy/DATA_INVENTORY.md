@@ -47,6 +47,7 @@ Mapear os dados tratados pela Nanalu, suas finalidades, necessidade, armazenamen
 
 ## 7. Configurações
 - Preferências de apresentação.
+- No MVP, a única preferência persistida é o formato de horário (DataStore, armazenamento privado, fora do backup).
 - Configuração de janela diurna e noturna.
 - Preferências de notificações, caso existam.
 - Preferências de acessibilidade.

@@ -583,3 +583,15 @@ Status: APROVADO
 
 - DEC-015: o instante de início e o de término são capturados no momento do toque do responsável, antes de qualquer acesso ao banco e, no término, antes da pergunta sobre o despertar. Os momentos de gravação (`createdAt`, `updatedAt`) são obtidos separadamente no repositório. A resposta sobre o despertar (`wakeConfirmedAtEnd`: sim, não, não sei) nunca altera o término.
 - DEC-016: a unicidade do episódio ativo por criança é garantida pela transação `startIfNoActive` (verificação e inserção atômicas); o esquema não possui índice único parcial e adicioná-lo exigiria migração. A conclusão (`completeActive`) valida término posterior ao início dentro da transação e só altera episódios ativos.
+
+## 27. Decisões das Fases 4 a 8
+
+Data: 06/12/2026
+Status: APROVADO PARA IMPLEMENTAÇÃO (aguardando validação no CI)
+
+- DEC-017: sobreposição de episódios bloqueia o salvamento e lista os conflitos, sem alterar nada automaticamente (RB-045, FR-015). Episódio ativo ocupa `[início, agora)`.
+- DEC-018: contagens de episódios são atribuídas ao dia local do início; totais diários são a união dos intervalos concluídos recortados no dia local; a média diária considera só dias com sono concluído; dias sem registro nunca são zero.
+- DEC-019: a classificação diurna/noturna é manual. A regra automática segue pendente (SLEEP_CALCULATION_SPEC §36) e não foi implementada.
+- DEC-020: a estimativa da próxima soneca implementa apenas elegibilidade e avaliação; nenhuma janela é calculada até o método e os critérios mínimos serem definidos e validados. A janela histórica de 7 dias é hipótese experimental, não limite científico.
+- DEC-021: preferências em DataStore (`androidx.datastore:datastore-preferences:1.1.1`), por enquanto apenas o formato de horário.
+- DEC-022: conteúdo educativo como catálogo estático local; a referência de sono seguro (AAP 2022) exige conferência contra `SCIENTIFIC_REFERENCES.md`.

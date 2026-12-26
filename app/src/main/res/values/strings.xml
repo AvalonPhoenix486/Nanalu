@@ -40,10 +40,6 @@
     <string name="age_born_today">Nasceu hoje</string>
     <string name="age_and">e</string>
 
-    <string name="placeholder_status">Em desenvolvimento</string>
-    <string name="history_body">Aqui ficará a lista dos episódios de sono registrados, com opção de corrigir ou excluir cada um.</string>
-    <string name="stats_body">Aqui ficarão os totais e as médias calculados a partir dos seus registros, sempre indicando quantos dados foram usados.</string>
-    <string name="content_body">Aqui ficarão os artigos sobre sono infantil, com as referências de cada informação.</string>
 
     <string name="action_register_child">Cadastrar criança</string>
     <string name="action_edit_profile">Editar perfil</string>
@@ -117,4 +113,131 @@
     <string name="sleep_error_not_active">Este sono já foi encerrado.</string>
     <string name="message_sleep_completed">Sono encerrado: %s</string>
     <string name="message_sleep_completed_no_duration">Sono encerrado</string>
+
+    <string name="class_daytime">Sono diurno</string>
+    <string name="class_nighttime">Sono noturno</string>
+    <string name="class_unclassified">Sem classificação</string>
+
+    <string name="today_title">Hoje</string>
+    <string name="today_none">Ainda não há registros concluídos hoje.</string>
+    <string name="today_no_completed">Nenhum sono concluído registrado.</string>
+    <string name="today_total">Sono concluído registrado: %s</string>
+    <string name="today_naps">Sonecas (sono diurno): %d</string>
+    <string name="today_episodes">Episódios concluídos que começaram no dia: %d</string>
+    <string name="today_last">Último episódio: %1$s a %2$s (%3$s) · %4$s</string>
+    <string name="today_active">Há um sono em andamento; ele só entra nos totais depois de encerrado.</string>
+    <string name="today_note">Intervalos sem registro não são contados como tempo acordado.</string>
+    <string name="nap_title">Próxima soneca (experimental)</string>
+    <string name="nap_unavailable">Ainda não disponível: o método de estimativa está em validação científica e o Nanalu não mostra horários sem essa validação.</string>
+    <string name="nap_assessment">Nos últimos %1$d dias: %2$d intervalos elegíveis em %3$d dias, a partir de despertares que você confirmou.</string>
+
+    <string name="placeholder_status">Em desenvolvimento</string>
+    <string name="history_error">Não foi possível carregar o histórico. Feche e abra o aplicativo para tentar novamente. Nada foi alterado nos seus dados.</string>
+    <string name="history_no_child">Cadastre a criança para registrar e consultar episódios de sono.</string>
+    <string name="history_day_empty">Nenhum registro neste dia.</string>
+    <string name="history_day_no_data">Sem registros neste dia.</string>
+    <string name="history_day_total">Sono concluído registrado no dia: %s</string>
+    <string name="history_add">Adicionar registro</string>
+    <string name="history_previous_day">Dia anterior</string>
+    <string name="history_next_day">Próximo dia</string>
+    <string name="history_today">Hoje</string>
+    <string name="history_go_today">Ir para hoje</string>
+    <string name="history_open_episode">Abrir detalhes do episódio</string>
+    <string name="history_range">%1$s a %2$s</string>
+    <string name="history_range_active">%1$s (em andamento)</string>
+    <string name="history_in_progress">Em andamento</string>
+    <string name="history_active_note">Ainda não entra nos totais.</string>
+    <string name="history_week_title">Últimos 7 dias</string>
+    <string name="history_week_no_data">sem registros</string>
+    <string name="history_week_no_completed">sem sono concluído</string>
+    <string name="history_week_coverage">Dias com algum registro: %1$d de %2$d. Dias sem registro não são contados como zero hora de sono.</string>
+    <string name="entry_live_short">em tempo real</string>
+    <string name="entry_retro_short">retroativo</string>
+    <string name="entry_live_long">Registro manual feito em tempo real.</string>
+    <string name="entry_retro_long">Registro manual lançado depois do acontecimento.</string>
+
+    <string name="episode_title_create">Registrar sono anterior</string>
+    <string name="episode_title_edit">Detalhes do episódio</string>
+    <string name="episode_load_failed">Não foi possível carregar o episódio. Volte e tente novamente.</string>
+    <string name="episode_not_found">Este episódio não foi encontrado e pode ter sido excluído.</string>
+    <string name="episode_active_hint">Este sono ainda está em andamento. Você pode corrigir o horário de início; o término é registrado ao finalizar o sono na tela Início.</string>
+    <string name="episode_start_section">Início</string>
+    <string name="episode_end_section">Término</string>
+    <string name="episode_date">Data</string>
+    <string name="episode_time">Hora</string>
+    <string name="episode_classification">Classificação</string>
+    <string name="episode_classification_hint">Organiza o registro. Não é uma medida do sono da criança.</string>
+    <string name="episode_wake_question">Você viu a criança acordar nesse horário de término?</string>
+    <string name="episode_error_start_missing">Informe a data e a hora do início.</string>
+    <string name="episode_error_end_missing">Informe a data e a hora do término.</string>
+    <string name="episode_error_end_before_start">O término deve ser depois do início. Se o sono passou da meia-noite, ajuste a data do término.</string>
+    <string name="episode_error_start_future">O início não pode estar no futuro.</string>
+    <string name="episode_error_end_future">O término não pode estar no futuro.</string>
+    <string name="episode_overlap_title">Estes horários se sobrepõem a registros existentes. Ajuste os horários; nenhum registro foi alterado.</string>
+    <string name="episode_delete">Excluir episódio</string>
+    <string name="episode_delete_title">Excluir este episódio?</string>
+    <string name="episode_delete_body">O episódio será removido permanentemente e deixará de entrar nos totais. A ação não pode ser desfeita.</string>
+    <string name="message_episode_created">Registro adicionado</string>
+    <string name="message_episode_updated">Registro atualizado</string>
+    <string name="message_episode_deleted">Registro excluído</string>
+
+    <string name="stats_period_days">%d dias</string>
+    <string name="stats_empty">Ainda não há registros no período. As estatísticas aparecem conforme você registra o sono.</string>
+    <string name="stats_unavailable">Indisponível: ainda não há episódios concluídos suficientes.</string>
+    <string name="stats_coverage_title">Cobertura dos registros</string>
+    <string name="stats_coverage">Dias com algum registro: %1$d de %2$d</string>
+    <string name="stats_coverage_note">Dias sem registro não são contados como zero hora de sono.</string>
+    <string name="stats_episodes_title">Episódios</string>
+    <string name="stats_episode_count">Episódios concluídos: %d</string>
+    <string name="stats_average_episode">Duração média por episódio: %1$s (em %2$d episódios)</string>
+    <string name="stats_daily_title">Média diária</string>
+    <string name="stats_average_daily">Média diária de sono registrado: %1$s (em %2$d dias com sono concluído)</string>
+    <string name="stats_daily_note">Só dias com sono concluído entram na média. Um dia parcialmente registrado pode reduzir o valor.</string>
+    <string name="stats_distribution_title">Distribuição</string>
+    <string name="stats_daytime_total">Sono diurno: %s</string>
+    <string name="stats_nighttime_total">Sono noturno: %s</string>
+    <string name="stats_unclassified_total">Sem classificação: %s</string>
+    <string name="stats_distribution_note">A classificação é feita por você. Se categorias diferentes se sobrepuserem, a soma delas pode passar do total geral.</string>
+
+    <string name="content_intro">Informação geral sobre sono infantil, com as fontes de cada tema. Não substitui a avaliação de um profissional de saúde.</string>
+    <string name="content_for_age">Para a idade da criança</string>
+    <string name="category_all">Todos</string>
+    <string name="category_needs">Necessidades de sono</string>
+    <string name="category_naps">Sonecas e transições</string>
+    <string name="category_cycles">Ciclos e despertares</string>
+    <string name="category_safe_sleep">Sono seguro</string>
+    <string name="category_about">Sobre o Nanalu</string>
+    <string name="article_not_found">Este conteúdo não foi encontrado.</string>
+    <string name="article_references">Referências</string>
+    <string name="article_disclaimer">Informação geral e educativa. Não é diagnóstico nem recomendação médica individual; converse com um profissional de saúde sobre a sua criança.</string>
+
+    <string name="settings_title">Preferências</string>
+    <string name="settings_time_format">Formato de horário</string>
+    <string name="settings_time_system">Seguir o aparelho</string>
+    <string name="settings_time_24">24 horas</string>
+    <string name="settings_time_12">12 horas (AM/PM)</string>
+    <string name="settings_note">A preferência é salva apenas neste aparelho.</string>
+
+    <string name="privacy_title">Privacidade</string>
+    <string name="privacy_data_title">Dados tratados</string>
+    <string name="privacy_data_body">Nome ou apelido da criança (opcional), data de nascimento, os episódios de sono que você registra e as suas preferências. Não são coletados documentos, localização, contatos, fotos nem áudio.</string>
+    <string name="privacy_storage_title">Onde ficam</string>
+    <string name="privacy_storage_body">Somente no armazenamento privado deste aparelho. O Nanalu funciona sem internet, não tem conta, não envia dados a servidores, não usa publicidade nem rastreamento.</string>
+    <string name="privacy_permissions_title">Permissões</string>
+    <string name="privacy_permissions_body">O aplicativo não solicita nenhuma permissão do Android.</string>
+    <string name="privacy_backup_title">Backup</string>
+    <string name="privacy_backup_body">Os dados não entram no backup automático do Android nem na transferência entre aparelhos. Se você desinstalar o aplicativo ou perder o aparelho, os registros serão perdidos.</string>
+    <string name="privacy_delete_title">Exclusão</string>
+    <string name="privacy_delete_body">Você pode excluir o perfil da criança, com todos os episódios, ou todos os dados do aplicativo. A exclusão remove os dados que o aplicativo controla neste aparelho; cópias feitas fora do aplicativo não são afetadas e não há garantia de eliminação física irrecuperável em memória flash.</string>
+    <string name="privacy_delete_all">Excluir todos os dados</string>
+    <string name="privacy_confirm_title">Excluir todos os dados?</string>
+    <string name="privacy_confirm_body">Serão removidos permanentemente o perfil da criança, todos os episódios de sono e as preferências. A ação não pode ser desfeita.</string>
+    <string name="message_all_deleted">Todos os dados foram excluídos</string>
+    <string name="message_all_delete_failed">Não foi possível excluir os dados. Tente novamente.</string>
+
+    <string name="about_title">Sobre o Nanalu</string>
+    <string name="about_purpose">O Nanalu ajuda responsáveis por crianças de 0 a 3 anos a registrar, organizar e acompanhar o sono, sem impor horários.</string>
+    <string name="about_limits">Não é um dispositivo médico: não diagnostica, não detecta apneia, não previne a síndrome da morte súbita infantil e não substitui a supervisão de quem cuida nem a orientação de profissionais de saúde.</string>
+    <string name="about_credits">Luli, a lua mascote, acompanha o período do dia.</string>
+    <string name="about_read_more">Ler mais sobre o que o Nanalu faz e não faz</string>
 </resources>

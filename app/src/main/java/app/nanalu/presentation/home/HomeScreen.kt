@@ -41,6 +41,8 @@ import app.nanalu.R
 import app.nanalu.domain.model.WakeConfirmation
 import app.nanalu.presentation.components.ageText
 import app.nanalu.presentation.components.durationText
+import app.nanalu.presentation.components.LocalTimeFormat
+import app.nanalu.presentation.components.classificationLabel
 import app.nanalu.presentation.components.formatTime
 import app.nanalu.presentation.components.rememberDayPeriod
 import app.nanalu.presentation.components.rememberNow
@@ -62,6 +64,8 @@ class SleepActions(
 fun HomeRoute(viewModel: HomeViewModel, onCreateProfile: () -> Unit, onMessage: (String) -> Unit) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val period by rememberDayPeriod()
+    val now by rememberNow()
+    LaunchedEffect(now) { viewModel.refreshToday() }
     val context = LocalContext.current
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
@@ -123,6 +127,10 @@ fun HomeScreen(state: HomeUiState, period: DayPeriod, onCreateProfile: () -> Uni
             if (state.child != null && !state.isLoading && !state.loadFailed) {
                 Spacer(Modifier.height(12.dp))
                 SleepCard(state, palette, sleepActions)
+                Spacer(Modifier.height(12.dp))
+                TodayCard(state, palette)
+                Spacer(Modifier.height(12.dp))
+                NapEstimateCard(state, palette)
             }
             Spacer(Modifier.height(16.dp))
             Text(
@@ -191,7 +199,7 @@ private fun SleepCard(state: HomeUiState, palette: SkyPalette, actions: SleepAct
                 val elapsed = Duration.between(active.startedAt, now)
                 CardText(stringResource(R.string.sleep_card_title_active), null, palette)
                 Text(
-                    stringResource(R.string.sleep_started_at, formatTime(active.startedAt)),
+                    stringResource(R.string.sleep_started_at, formatTime(active.startedAt, LocalTimeFormat.current)),
                     style = MaterialTheme.typography.bodyLarge,
                     color = palette.onSky,
                 )
@@ -228,7 +236,7 @@ private fun EndSleepDialog(state: HomeUiState, endedAt: java.time.Instant, actio
         title = { Text(stringResource(R.string.end_dialog_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(stringResource(R.string.end_dialog_question, formatTime(endedAt)), style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.end_dialog_question, formatTime(endedAt, LocalTimeFormat.current)), style = MaterialTheme.typography.bodyLarge)
                 Text(
                     stringResource(R.string.end_dialog_hint),
                     style = MaterialTheme.typography.bodySmall,
@@ -304,3 +312,65 @@ private fun StatusBarIcons(lightIcons: Boolean) {
         onDispose { controller?.isAppearanceLightStatusBars = !systemDark }
     }
 }
+
+@Composable
+private fun TodayCard(state: HomeUiState, palette: SkyPalette) {
+    val today = state.today ?: return
+    val context = LocalContext.current
+    val format = LocalTimeFormat.current
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = palette.card) {
+        Column(Modifier.padding(20.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.today_title), style = MaterialTheme.typography.titleMedium, color = palette.onSky)
+            if (!today.hasData && state.lastEpisode == null) {
+                Text(stringResource(R.string.today_none), color = palette.onSkyMuted, style = MaterialTheme.typography.bodyMedium)
+            } else {
+                Text(
+                    if (today.totalSleep.isZero) {
+                        stringResource(R.string.today_no_completed)
+                    } else {
+                        stringResource(R.string.today_total, durationText(context, today.totalSleep))
+                    },
+                    color = palette.onSky,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Text(stringResource(R.string.today_naps, today.daytimeCount), color = palette.onSkyMuted, style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.today_episodes, today.episodeCount), color = palette.onSkyMuted, style = MaterialTheme.typography.bodyMedium)
+            }
+            state.lastEpisode?.let {
+                Text(
+                    stringResource(
+                        R.string.today_last,
+                        formatTime(it.startedAt, format),
+                        formatTime(it.endedAt, format),
+                        durationText(context, it.duration),
+                        classificationLabel(it.classification),
+                    ),
+                    color = palette.onSkyMuted,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            if (today.hasActiveEpisode) {
+                Text(stringResource(R.string.today_active), color = palette.onSkyMuted, style = MaterialTheme.typography.bodySmall)
+            }
+            Text(stringResource(R.string.today_note), color = palette.onSkyMuted, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun NapEstimateCard(state: HomeUiState, palette: SkyPalette) {
+    val estimate = state.napEstimate ?: return
+    val assessment = estimate.assessment
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = palette.card) {
+        Column(Modifier.padding(20.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.nap_title), style = MaterialTheme.typography.titleMedium, color = palette.onSky)
+            Text(stringResource(R.string.nap_unavailable), color = palette.onSkyMuted, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                stringResource(R.string.nap_assessment, assessment.windowDays, assessment.eligibleIntervals, assessment.distinctDays),
+                color = palette.onSkyMuted,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+}
+

@@ -3,14 +3,20 @@ package app.nanalu.presentation.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.nanalu.domain.age.AgeCalculator
+import app.nanalu.domain.estimation.EstimationParameters
+import app.nanalu.domain.estimation.NapEstimator
+import app.nanalu.domain.model.SleepEpisodeStatus
+import app.nanalu.domain.stats.SleepStatistics
 import app.nanalu.domain.model.WakeConfirmation
 import app.nanalu.domain.repository.ChildProfileRepository
 import app.nanalu.domain.repository.CompleteSleepResult
 import app.nanalu.domain.repository.SleepEpisodeRepository
 import app.nanalu.domain.repository.StartSleepResult
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -33,6 +39,7 @@ class HomeViewModel(
     profiles: ChildProfileRepository,
     private val sleep: SleepEpisodeRepository,
     private val clock: Clock = Clock.systemDefaultZone(),
+    private val zone: ZoneId = clock.zone,
 ) : ViewModel() {
 
     private data class Local(
@@ -45,17 +52,35 @@ class HomeViewModel(
     private val _events = Channel<HomeEvent>(Channel.BUFFERED)
     val events: Flow<HomeEvent> = _events.receiveAsFlow()
 
+    private val today = MutableStateFlow(LocalDate.now(clock))
+
+    /** Chamado pela tela periodicamente para o painel acompanhar a virada do dia. */
+    fun refreshToday() {
+        today.value = LocalDate.now(clock)
+    }
+
     private val persisted: Flow<HomeUiState> = profiles.observeProfile().flatMapLatest { profile ->
         if (profile == null) {
             flowOf(HomeUiState(isLoading = false))
         } else {
-            val child = ChildSummary(profile.id, profile.name, AgeCalculator.calculate(profile.birthDate, LocalDate.now(clock)))
-            sleep.observeActiveEpisode(profile.id).map { episode ->
-                HomeUiState(
-                    isLoading = false,
-                    child = child,
-                    activeSleep = episode?.let { ActiveSleep(it.id, it.startedAt) },
-                )
+            today.flatMapLatest { date ->
+                val child = ChildSummary(profile.id, profile.name, AgeCalculator.calculate(profile.birthDate, date))
+                val from = date.minusDays(EstimationParameters.HISTORY_WINDOW_DAYS - 1L).atStartOfDay(zone).toInstant()
+                val to = date.plusDays(1).atStartOfDay(zone).toInstant()
+                sleep.observeEpisodes(profile.id, from, to).map { episodes ->
+                    val active = episodes.firstOrNull { it.status == SleepEpisodeStatus.ACTIVE }
+                    val last = SleepStatistics.completed(episodes).maxByOrNull { it.first.startedAt }?.first
+                    HomeUiState(
+                        isLoading = false,
+                        child = child,
+                        activeSleep = active?.let { ActiveSleep(it.id, it.startedAt) },
+                        today = SleepStatistics.summarizeDay(date, episodes, zone),
+                        lastEpisode = last?.let { e ->
+                            e.endedAt?.let { end -> LastEpisode(e.startedAt, end, e.duration ?: Duration.ZERO, e.classification) }
+                        },
+                        napEstimate = NapEstimator.estimate(episodes, zone),
+                    )
+                }
             }
         }
     }

@@ -187,3 +187,29 @@ Ao final, o Nanalu deverá oferecer uma experiência Android offline para cadast
 - **Arquivos principais:** `SleepEpisode`, `SleepEpisodeRules`, `SleepEpisodeRepository`, `SleepEpisodeDao`, `RoomSleepEpisodeRepository`, `HomeViewModel`, `HomeScreen`.
 - **Testes:** `RoomSleepEpisodeRepositoryTest` (Room real em JVM), `HomeSleepViewModelTest`, `SleepEpisodeTest`, `SleepEpisodePersistenceInstrumentedTest` (emulador). A execução é registrada pelo CI.
 - **Pendências conhecidas:** a unicidade do episódio ativo é garantida pela transação de criação, sem índice único parcial no esquema; a morte forçada do processo não é simulada por teste automatizado (o teste instrumentado fecha e reabre o banco).
+
+### Fases 4 a 8 (lote de implementação do restante do MVP)
+Estado: implementado, **aguardando validação no CI**. Nenhum teste foi executado pelo autor da implementação.
+
+**Fase 4: regras temporais e estatísticas**
+- Implementado: intervalos semiabertos `[início, fim)`, união de intervalos sem dupla contagem, divisão por dia local (incluindo dias de 23 e 25 horas), totais diários e por classificação, médias que ignoram dias sem registro, detecção de sobreposição.
+- Cobertura: CT-001 a CT-015 aplicáveis em `IntervalMathTest` e `SleepStatisticsTest`.
+- **Pendente (documentado, não implementado):** regra automática de classificação diurna/noturna (SLEEP_CALCULATION_SPEC §36). A classificação é manual (padrão: sem classificação). Janela noturna configurável e limites de duração suspeita também ficam pendentes.
+
+**Fase 5: painel e histórico**
+- Implementado: resumo do dia e último episódio na tela Início; histórico diário com navegação de datas e resumo dos últimos 7 dias; registro retroativo; detalhes, edição e exclusão de episódios (tela única); estatísticas por período (7, 14 e 30 dias); estados de carregamento, vazio e erro; atualização automática por `Flow`.
+- Decisão: sobreposição **bloqueia** o salvamento e lista os registros em conflito (RB-045); nada é alterado automaticamente.
+- Os detalhes (SCR-022) e a edição (SCR-023) foram unificados em uma tela. As telas SCR-021, SCR-031, SCR-032 e SCR-033 (P1) não foram implementadas.
+
+**Fase 6: estimativa da próxima soneca**
+- Implementado: elegibilidade dos registros (despertar confirmado, contextos separados, sem sobreposição), avaliação de suficiência (contagens) e exibição transparente do estado.
+- **A janela estimada NÃO é calculada.** O método, os critérios mínimos (intervalos, dias distintos, dispersão), o tratamento de valores extremos e o de registros retroativos estão pendentes (ESTIMATION_VALIDATION_PLAN §7). O aplicativo informa que a estimativa está em validação.
+- Cenários ET: cobertos apenas ET-001, ET-006, ET-008, ET-009, ET-010 e ET-012. ET-002, ET-003, ET-004, ET-005, ET-007, ET-011 e ET-013 dependem dos critérios pendentes.
+
+**Fase 7: conteúdo educativo**
+- Implementado: catálogo local de 10 artigos por categoria e faixa etária, com referências e aviso de que a informação não substitui orientação profissional.
+- **Pendente:** o artigo de sono seguro cita a AAP (2022), referência que não consta nos documentos científicos disponíveis na implementação e deve ser conferida contra `SCIENTIFIC_REFERENCES.md` antes da distribuição. Conteúdos sobre desenvolvimento e higiene do sono não foram escritos porque `CHILD_SLEEP_DEVELOPMENT.md` e `SLEEP_HYGIENE.md` não estavam disponíveis.
+
+**Fase 8: configurações e acabamento**
+- Implementado: preferência de formato de horário (DataStore), telas de Preferências, Privacidade e Sobre, exclusão de todos os dados (perfil, episódios e preferências, com a limpeza pós-exclusão já existente).
+- **Pendente:** revisão de acessibilidade com leitor de tela e fonte ampliada, revisão em telas de tamanhos diferentes, medição de desempenho e consumo, validação visual da identidade e da Luli em aparelho. A compilação `release` e os testes em aparelho físico não foram executados.
