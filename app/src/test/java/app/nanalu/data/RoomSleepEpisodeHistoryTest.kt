@@ -86,6 +86,7 @@ class RoomSleepEpisodeHistoryTest {
         repo.start("c1", t("2026-11-27T18:00:00Z"))
         assertTrue(retro("2026-11-27T17:00:00Z", "2026-11-27T18:30:00Z") is SaveEpisodeResult.Overlap)
         saved(retro("2026-11-27T16:00:00Z", "2026-11-27T18:00:00Z"))
+        Unit
     }
 
     @Test fun invalidTimesAreRejected() = runBlocking {
